@@ -7,7 +7,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     telegram_bot_token: str
     telegram_group_chat_id: str
-    admin_telegram_id: int | None = None
+    admin_telegram_id: int | str | None = None
     admin_telegram_ids: str | None = None
     timezone: str = "Asia/Phnom_Penh"
     database_path: str = "./data/tracker.db"
@@ -24,23 +24,23 @@ class Settings(BaseSettings):
     @property
     def admin_ids(self) -> frozenset[int]:
         ids = set()
-        if self.admin_telegram_id is not None:
-            ids.add(self.admin_telegram_id)
-        if self.admin_telegram_ids:
+        for configured_ids in (self.admin_telegram_id, self.admin_telegram_ids):
+            if configured_ids is None:
+                continue
             try:
                 ids.update(
                     int(value.strip())
-                    for value in self.admin_telegram_ids.split(",")
+                    for value in str(configured_ids).split(",")
                     if value.strip()
                 )
             except ValueError as error:
-                raise ValueError("ADMIN_TELEGRAM_IDS must be comma-separated integers") from error
+                raise ValueError(
+                    "ADMIN_TELEGRAM_ID and ADMIN_TELEGRAM_IDS must contain comma-separated integers"
+                ) from error
         return frozenset(ids)
 
     @property
     def dev_admin_id(self) -> int:
-        if self.admin_telegram_id is not None:
-            return self.admin_telegram_id
         return min(self.admin_ids)
 
 

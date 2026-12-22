@@ -45,8 +45,19 @@ def test_settings_keep_supporting_legacy_admin_id():
     assert settings.admin_ids == frozenset({101})
 
 
+def test_legacy_admin_setting_accepts_comma_separated_ids():
+    settings = Settings(
+        _env_file=None,
+        telegram_bot_token="test-token",
+        telegram_group_chat_id="test-group",
+        admin_telegram_id="101, 202",
+    )
+
+    assert settings.admin_ids == frozenset({101, 202})
+
+
 def test_settings_reject_malformed_admin_ids():
-    with pytest.raises(ValueError, match="ADMIN_TELEGRAM_IDS must be comma-separated integers"):
+    with pytest.raises(ValueError, match="must contain comma-separated integers"):
         Settings(
             _env_file=None,
             telegram_bot_token="test-token",
