@@ -21,7 +21,7 @@ def verify_init_data(init_data: str) -> dict:
         user = json.loads(values["user"])
     except (KeyError, json.JSONDecodeError) as error:
         raise HTTPException(403, "Unauthorized: Admin access only") from error
-    if user.get("id") != settings.admin_telegram_id:
+    if user.get("id") not in settings.admin_ids:
         raise HTTPException(403, "Unauthorized: Admin access only")
     return user
 
@@ -29,7 +29,7 @@ def verify_init_data(init_data: str) -> dict:
 async def verify_admin(authorization: str | None = Header(default=None)) -> dict:
     settings = get_settings()
     if settings.dev_mode and not authorization:
-        return {"id": settings.admin_telegram_id}
+        return {"id": settings.dev_admin_id}
     if not authorization or not authorization.startswith("tma "):
         raise HTTPException(403, "Unauthorized: Admin access only")
     return verify_init_data(authorization[4:])

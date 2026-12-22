@@ -11,7 +11,7 @@ Prepare:
 - A DNS `A` record for `internet.daramongkol.tech` pointing to the server
 - A Telegram bot token
 - The Telegram group chat ID
-- The administrator's Telegram user ID
+- The Telegram user IDs for all administrators
 
 The application must run with one Uvicorn worker. The scheduler is embedded in
 the application and multiple workers would send duplicate daily reports.
@@ -90,7 +90,7 @@ Set real values:
 ```ini
 TELEGRAM_BOT_TOKEN=123456789:real-token
 TELEGRAM_GROUP_CHAT_ID=-1001234567890
-ADMIN_TELEGRAM_ID=987654321
+ADMIN_TELEGRAM_IDS=987654321,123456789
 TIMEZONE=Asia/Phnom_Penh
 DATABASE_PATH=/opt/internet-payment-tracker/data/tracker.db
 DEV_MODE=false
@@ -189,10 +189,11 @@ In Telegram:
 2. Select the bot.
 3. Open **Bot Settings** → **Menu Button**.
 4. Set the Mini App URL to `https://internet.daramongkol.tech`.
-5. Open the Mini App from the administrator account.
+5. Open the Mini App from one of the configured administrator accounts.
 
-The app requires a valid Telegram `initData` signature and the configured
-`ADMIN_TELEGRAM_ID`.
+The app requires a valid Telegram `initData` signature and an ID listed in
+`ADMIN_TELEGRAM_IDS`. Separate multiple IDs with commas and no quotes. Existing
+deployments may continue using the singular `ADMIN_TELEGRAM_ID` setting.
 
 ## 9. Verify production behavior
 

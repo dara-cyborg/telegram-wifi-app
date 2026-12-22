@@ -53,7 +53,7 @@ For browser testing, update `.env`:
 ```ini
 TELEGRAM_BOT_TOKEN=local-test-token
 TELEGRAM_GROUP_CHAT_ID=local-test-group
-ADMIN_TELEGRAM_ID=1
+ADMIN_TELEGRAM_IDS=1,2
 TIMEZONE=Asia/Phnom_Penh
 DATABASE_PATH=./data/test-tracker.db
 DEV_MODE=true

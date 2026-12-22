@@ -29,7 +29,7 @@
 - **Database:** **SQLite3** (using standard library `sqlite3` with `Row` factory or `SQLModel`—prefer lightweight standard `sqlite3` with Pydantic schemas for zero-ORM magic).
 - **Task Scheduler:** **APScheduler** (`AsyncIOScheduler`) running inside the FastAPI lifespan context, triggered daily at `06:00:00` (`Asia/Phnom_Penh`).
 - **Telegram Integration:**
-  - **Mini App Auth:** HMAC-SHA256 validation of `window.Telegram.WebApp.initData` coupled with an `ADMIN_TELEGRAM_ID` whitelist.
+  - **Mini App Auth:** HMAC-SHA256 validation of `window.Telegram.WebApp.initData` coupled with an `ADMIN_TELEGRAM_IDS` allowlist.
   - **Group Notifications:** Direct async HTTP requests via `httpx` to `https://api.telegram.org/bot<TOKEN>/sendMessage`.
 - **Reverse Proxy:** **Caddy** (for automatic HTTPS, required by Telegram Mini Apps).
 
@@ -216,13 +216,13 @@ Every day at `06:00` (`Asia/Phnom_Penh`), the bot sends an HTML-formatted messag
 
 ## 7. Security: Admin-Only Telegram Mini App Authentication
 
-Since **only the Admin** uses this Mini App:
+Since **only configured admins** use this Mini App:
 1. The Frontend loads `https://telegram.org/js/telegram-web-app.js` and sends `window.Telegram.WebApp.initData` in the `Authorization: tma <initData>` HTTP header on every API request.
 2. In `app/auth.py`:
    - Verify the cryptographic signature of `initData` using `TELEGRAM_BOT_TOKEN` per Telegram's official WebApp validation algorithm.
    - Extract the `user.id` from the validated payload.
-   - Compare `user.id == settings.ADMIN_TELEGRAM_ID`.
-   - If the signature is invalid or `user.id` does not match `ADMIN_TELEGRAM_ID`, immediately raise `HTTPException(status_code=403, detail="Unauthorized: Admin access only")`.
+   - Compare `user.id` against the configured `ADMIN_TELEGRAM_IDS` allowlist.
+   - If the signature is invalid or `user.id` is not in the allowlist, immediately raise `HTTPException(status_code=403, detail="Unauthorized: Admin access only")`.
    - Include a `DEV_MODE=false` toggle in `.env` solely for local browser testing during development.
 
 ---
@@ -277,7 +277,7 @@ Build a clean, mobile-first single-page interface tailored for Telegram Mini App
 # Telegram Configuration
 TELEGRAM_BOT_TOKEN=123456789:ABCDEF_your_bot_token_here
 TELEGRAM_GROUP_CHAT_ID=-1001234567890
-ADMIN_TELEGRAM_ID=987654321
+ADMIN_TELEGRAM_IDS=987654321,123456789
 
 # App & Database Configuration
 TIMEZONE=Asia/Phnom_Penh
@@ -307,7 +307,7 @@ Follow these exact steps in order when generating the codebase:
    - Create `app/services/telegram_service.py` to format the daily summary and send via `httpx`.
    - Create `app/services/scheduler.py` with `CronTrigger(hour=6, minute=0, timezone="Asia/Phnom_Penh")`.
 4. **Step 4: Security & FastAPI Routes**
-   - Create `app/auth.py` for Telegram WebApp HMAC validation + `ADMIN_TELEGRAM_ID` check.
+   - Create `app/auth.py` for Telegram WebApp HMAC validation + `ADMIN_TELEGRAM_IDS` allowlist check.
    - Create `app/routers/api.py` and wire everything in `app/main.py`.
 5. **Step 5: Lightweight Frontend (Mini App)**
    - Create `app/static/index.html` and `app/static/app.js`.

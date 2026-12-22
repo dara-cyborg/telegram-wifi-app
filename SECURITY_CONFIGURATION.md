@@ -192,9 +192,10 @@ TIMEZONE=Asia/Phnom_Penh
 PORT=8001
 ```
 
-Every API endpoint requires the Telegram `initData` HMAC signature and the
-configured `ADMIN_TELEGRAM_ID`. Never add a public health endpoint, API key in
-the frontend, or unauthenticated report endpoint.
+Every API endpoint requires the Telegram `initData` HMAC signature and an ID
+listed in `ADMIN_TELEGRAM_IDS` (comma-separated). Existing deployments may
+continue using the singular `ADMIN_TELEGRAM_ID` setting. Never add a public
+health endpoint, API key in the frontend, or unauthenticated report endpoint.
 
 `DEV_MODE=true` bypasses authentication for local testing. It must never be
 used on the public domain.

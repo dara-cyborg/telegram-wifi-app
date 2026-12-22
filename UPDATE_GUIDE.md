@@ -25,13 +25,23 @@ Do not continue if the service is already unhealthy. Check the logs first:
 journalctl -u payment-tracker -n 200 --no-pager
 ```
 
-## 2. Create a backup
+## 2. Install and create a backup
 
-The scheduled backup script should already be installed at
-`/usr/local/sbin/backup-payment-tracker`. Run it manually before every
-update:
+Install the repository backup script before the first update. Run these
+commands as `root`:
 
 ```bash
+mkdir -p /opt/backups/payment-tracker
+cp /opt/internet-payment-tracker/scripts/backup-payment-tracker \
+  /usr/local/sbin/backup-payment-tracker
+chown paymenttracker:paymenttracker /usr/local/sbin/backup-payment-tracker
+chmod 700 /usr/local/sbin/backup-payment-tracker
+```
+
+Confirm the script is installed, then run it manually before every update:
+
+```bash
+test -x /usr/local/sbin/backup-payment-tracker
 /usr/local/sbin/backup-payment-tracker
 ls -lh /opt/backups/payment-tracker/
 ```
@@ -105,17 +115,7 @@ systemctl status payment-tracker --no-pager
 
 ## 6. Configure scheduled backups once
 
-Install the repository's backup script and make it executable:
-
-```bash
-mkdir -p /opt/backups/payment-tracker
-cp /opt/internet-payment-tracker/scripts/backup-payment-tracker \
-  /usr/local/sbin/backup-payment-tracker
-chown paymenttracker:paymenttracker /usr/local/sbin/backup-payment-tracker
-chmod 700 /usr/local/sbin/backup-payment-tracker
-```
-
-Add the daily cron job with `crontab -e`:
+After completing section 2, add the daily cron job with `crontab -e`:
 
 ```cron
 15 2 * * * /usr/local/sbin/backup-payment-tracker
